@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Cloud RPO/RTO Calculator for estimating backup frequency, recovery timelines, backup storage costs, and disaster recovery budgets."
+  />
+  <title>RPO/RTO Calculator — Cloud Disaster Recovery Planner</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <img src="./assets/favicon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <div>
+          <span class="brand-title">RPO/RTO</span>
+          <span class="brand-subtitle">Cloud DR Planner</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-link active" data-nav="dashboard">
+          <span class="nav-dot"></span>Dashboard Overview
+        </a>
+        <a href="#calculators" class="nav-link" data-nav="calculators">
+          <span class="nav-dot"></span>RPO &amp; RTO Calculators
+        </a>
+        <a href="#backup-storage" class="nav-link" data-nav="backup-storage">
+          <span class="nav-dot"></span>Backup &amp; Storage
+        </a>
+        <a href="#dr-pricing" class="nav-link" data-nav="dr-pricing">
+          <span class="nav-dot"></span>DR &amp; Pricing Assumptions
+        </a>
+        <a href="#analytics" class="nav-link" data-nav="analytics">
+          <span class="nav-dot"></span>Interactive Charts
+        </a>
+        <a href="#formulas" class="nav-link" data-nav="formulas">
+          <span class="nav-dot"></span>Formulas &amp; Assumptions
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="disclaimer-box">
+          <strong>Planning Model Notice</strong>
+          <p id="pricingDisclaimerText">
+            Rates are configurable planning assumptions for budgeting—not live Microsoft Azure pricing.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="menuToggleBtn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+          <div>
+            <h1 class="page-title">Cloud Resilience &amp; DR Calculator</h1>
+            <p id="activeScenarioSubtitle" class="page-subtitle">
+              Active Scenario: Payroll System (Required RPO: 1 hr)
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="preset-control">
+            <label for="presetSelect" class="sr-only">Load Scenario Preset</label>
+            <select id="presetSelect" class="select-input"></select>
+          </div>
+          <button id="resetBtn" class="btn btn-secondary" type="button">
+            Reset Scenario
+          </button>
+          <button id="downloadPdfBtn" class="btn btn-primary" type="button">
+            Download PDF Report
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Validation Alert Banner -->
+        <div id="validationBanner" class="alert-banner hidden" role="alert">
+          <strong>Input Validation Notice:</strong>
+          <span id="validationSummaryText"></span>
+        </div>
+
+        <!-- 1. Dashboard KPI Section -->
+        <section id="dashboard" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Executive Dashboard</h2>
+              <p class="section-desc">
+                Side-by-side comparison of business targets vs. achievable architecture metrics.
+              </p>
+            </div>
+            <span class="badge badge-info">Static Client-Side Engine</span>
+          </div>
+
+          <div class="kpi-grid">
+            <!-- KPI 1: RPO -->
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">RPO Target vs. Achievable</span>
+                <span id="kpiRpoStatus" class="badge badge-success">Meets Target</span>
+              </div>
+              <div class="kpi-split">
+                <div>
+                  <span class="kpi-sub-label">Required RPO</span>
+                  <div id="kpiRequiredRpo" class="kpi-value">1 hr</div>
+                </div>
+                <div>
+                  <span class="kpi-sub-label">Achievable RPO</span>
+                  <div id="kpiAchievableRpo" class="kpi-value accent">50 min</div>
+                </div>
+              </div>
+              <p id="kpiRpoDetail" class="kpi-foot">Data at risk: 1.39 GB / incident</p>
+            </article>
+
+            <!-- KPI 2: RTO -->
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">RTO Target vs. Estimated</span>
+                <span id="kpiRtoStatus" class="badge badge-success">Meets Target</span>
+              </div>
+              <div class="kpi-split">
+                <div>
+                  <span class="kpi-sub-label">Required RTO</span>
+                  <div id="kpiRequiredRto" class="kpi-value">4 hr</div>
+                </div>
+                <div>
+                  <span class="kpi-sub-label">Est. Recovery Time</span>
+                  <div id="kpiEstimatedRto" class="kpi-value accent">3.22 hr</div>
+                </div>
+              </div>
+              <p id="kpiRtoDetail" class="kpi-foot">Margin: 46.7 min ahead of SLA</p>
+            </article>
+
+            <!-- KPI 3: Backup Frequency -->
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Recommended Backup Frequency</span>
+                <span id="kpiBackupTierBadge" class="badge badge-neutral">Policy</span>
+              </div>
+              <div id="kpiBackupFreq" class="kpi-value-lg">Every 55 min</div>
+              <p id="kpiBackupMethod" class="kpi-foot">High-Frequency Incremental</p>
+            </article>
+
+            <!-- KPI 4: Monthly Cost -->
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. Monthly Provisioned Cost</span>
+                <span class="badge badge-warning">Assumed Rates</span>
+              </div>
+              <div id="kpiMonthlyCost" class="kpi-value-lg">$1,095.60</div>
+              <p id="kpiCostDetail" class="kpi-foot">Risk-Adjusted Total: $5,771.15/mo</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. RPO & RTO Calculators -->
+        <section id="calculators" class="section">
+          <div class="section-header">
+            <div>
+              <h2>RPO &amp; RTO Calculators</h2>
+              <p class="section-desc">
+                Configure business targets and operational recovery parameters.
+              </p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- RPO Calculator Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3>RPO Calculator (Data Loss Tolerance)</h3>
+                <span id="rpoPanelBadge" class="badge badge-success">Compliant</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="workloadName">Workload / Scenario Name</label>
+                  <input id="workloadName" type="text" maxlength="80" />
+                </div>
+                <div class="field">
+                  <label for="requiredRpoMinutes">Required RPO (minutes)</label>
+                  <input id="requiredRpoMinutes" type="number" min="1" max="43200" step="1" />
+                  <span class="field-hint">Business target (Payroll default: 60 min = 1 hr)</span>
+                  <span class="field-error" data-error-for="requiredRpoMinutes"></span>
+                </div>
+                <div class="field">
+                  <label for="configuredBackupIntervalMinutes">Backup Interval (minutes)</label>
+                  <input id="configuredBackupIntervalMinutes" type="number" min="0.25" max="43200" step="1" />
+                  <span class="field-hint">Scheduled snapshot or log backup cadence</span>
+                  <span class="field-error" data-error-for="configuredBackupIntervalMinutes"></span>
+                </div>
+                <div class="field">
+                  <label for="transactionsPerHour">Transactions / Hour</label>
+                  <input id="transactionsPerHour" type="number" min="0" step="100" />
+                  <span class="field-error" data-error-for="transactionsPerHour"></span>
+                </div>
+                <div class="field">
+                  <label for="dataLossCostPerGb">Data Loss Cost ($ / GB)</label>
+                  <input id="dataLossCostPerGb" type="number" min="0" step="10" />
+                  <span class="field-error" data-error-for="dataLossCostPerGb"></span>
+                </div>
+              </div>
+              <div id="rpoSummaryStrip" class="summary-strip"></div>
+            </div>
+
+            <!-- RTO Calculator Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3>RTO Calculator (Recovery Time)</h3>
+                <span id="rtoPanelBadge" class="badge badge-success">Compliant</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="requiredRtoMinutes">Required RTO (minutes)</label>
+                  <input id="requiredRtoMinutes" type="number" min="1" max="43200" step="1" />
+                  <span class="field-hint">Maximum tolerable downtime SLA</span>
+                  <span class="field-error" data-error-for="requiredRtoMinutes"></span>
+                </div>
+                <div class="field">
+                  <label for="detectionMinutes">Detection &amp; Triage (minutes)</label>
+                  <input id="detectionMinutes" type="number" min="0" max="10080" step="1" />
+                  <span class="field-error" data-error-for="detectionMinutes"></span>
+                </div>
+                <div class="field">
+                  <label for="restoreThroughputMbps">Restore Throughput (Mbps)</label>
+                  <input id="restoreThroughputMbps" type="number" min="1" max="1000000" step="10" />
+                  <span class="field-hint">Network/storage restore bandwidth (e.g. 500 Mbps = 3.75 GB/min)</span>
+                  <span class="field-error" data-error-for="restoreThroughputMbps"></span>
+                </div>
+                <div class="field">
+                  <label for="verificationMinutes">App Validation &amp; Cutover (minutes)</label>
+                  <input id="verificationMinutes" type="number" min="0" max="10080" step="1" />
+                  <span class="field-error" data-error-for="verificationMinutes"></span>
+                </div>
+                <div class="field">
+                  <label for="downtimeCostPerHour">Downtime Cost ($ / hour)</label>
+                  <input id="downtimeCostPerHour" type="number" min="0" step="100" />
+                  <span class="field-error" data-error-for="downtimeCostPerHour"></span>
+                </div>
+              </div>
+              <div id="rtoSummaryStrip" class="summary-strip"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Backup Frequency & Storage Cost -->
+        <section id="backup-storage" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Backup Frequency Planner &amp; Storage Estimator</h2>
+              <p class="section-desc">
+                Dataset footprint, retention policy, and recommended backup cadence.
+              </p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Dataset &amp; Retention Inputs</h3>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="dataSizeGb">Dataset Size (GB)</label>
+                  <input id="dataSizeGb" type="number" min="0" step="10" />
+                  <span class="field-error" data-error-for="dataSizeGb"></span>
+                </div>
+                <div class="field">
+                  <label for="dailyChangeRatePercent">Daily Change Rate (%)</label>
+                  <input id="dailyChangeRatePercent" type="number" min="0" max="100" step="0.5" />
+                  <span class="field-error" data-error-for="dailyChangeRatePercent"></span>
+                </div>
+                <div class="field">
+                  <label for="retentionDays">Retention Window (days)</label>
+                  <input id="retentionDays" type="number" min="1" max="3650" step="1" />
+                  <span class="field-error" data-error-for="retentionDays"></span>
+                </div>
+                <div class="field">
+                  <label for="fullBackupFrequencyDays">Full Backup Cadence (days)</label>
+                  <input id="fullBackupFrequencyDays" type="number" min="1" max="365" step="1" />
+                  <span class="field-error" data-error-for="fullBackupFrequencyDays"></span>
+                </div>
+                <div class="field">
+                  <label for="storageTier">Backup Storage Tier</label>
+                  <select id="storageTier"></select>
+                </div>
+                <div class="field">
+                  <label for="redundancy">Storage Redundancy</label>
+                  <select id="redundancy"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Backup Plan &amp; Storage Summary</h3>
+              </div>
+              <div id="backupStorageBreakdown" class="metric-table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Disaster Recovery & Configurable Pricing Assumptions -->
+        <section id="dr-pricing" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Disaster Recovery &amp; Configurable Pricing Assumptions</h2>
+              <p class="section-desc">
+                Adjust DR architecture tier and planning unit rates (not live Azure pricing).
+              </p>
+            </div>
+            <button id="resetAssumptionsBtn" class="btn btn-secondary" type="button">
+              Reset Assumptions
+            </button>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>DR Architecture &amp; Planning Rates</h3>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="drStrategy">DR Standby Strategy</label>
+                  <select id="drStrategy"></select>
+                </div>
+                <div class="field">
+                  <label for="primaryInfraMonthlyCost">Primary Infra Cost ($ / month)</label>
+                  <input id="primaryInfraMonthlyCost" type="number" min="0" step="50" />
+                  <span class="field-error" data-error-for="primaryInfraMonthlyCost"></span>
+                </div>
+                <div class="field">
+                  <label for="estimatedIncidentsPerYear">Estimated Incidents / Year</label>
+                  <input id="estimatedIncidentsPerYear" type="number" min="0" max="365" step="0.5" />
+                  <span class="field-error" data-error-for="estimatedIncidentsPerYear"></span>
+                </div>
+                <div class="field">
+                  <label for="coolStorageRatePerGbMonth">Cool Tier Rate ($/GB-mo)</label>
+                  <input id="coolStorageRatePerGbMonth" type="number" min="0" max="10" step="0.001" />
+                  <span class="field-error" data-error-for="assumption_coolStorageRatePerGbMonth"></span>
+                </div>
+                <div class="field">
+                  <label for="hotStorageRatePerGbMonth">Hot Tier Rate ($/GB-mo)</label>
+                  <input id="hotStorageRatePerGbMonth" type="number" min="0" max="10" step="0.001" />
+                  <span class="field-error" data-error-for="assumption_hotStorageRatePerGbMonth"></span>
+                </div>
+                <div class="field">
+                  <label for="archiveStorageRatePerGbMonth">Archive Tier Rate ($/GB-mo)</label>
+                  <input id="archiveStorageRatePerGbMonth" type="number" min="0" max="10" step="0.001" />
+                  <span class="field-error" data-error-for="assumption_archiveStorageRatePerGbMonth"></span>
+                </div>
+                <div class="field">
+                  <label for="compressionRatio">Compression Ratio (0.05 – 1.0)</label>
+                  <input id="compressionRatio" type="number" min="0.05" max="1" step="0.05" />
+                  <span class="field-error" data-error-for="assumption_compressionRatio"></span>
+                </div>
+                <div class="field">
+                  <label for="deduplicationRatio">Deduplication Ratio (0.05 – 1.0)</label>
+                  <input id="deduplicationRatio" type="number" min="0.05" max="1" step="0.05" />
+                  <span class="field-error" data-error-for="assumption_deduplicationRatio"></span>
+                </div>
+                <div class="field">
+                  <label for="egressCostPerGb">Restore Egress Rate ($ / GB)</label>
+                  <input id="egressCostPerGb" type="number" min="0" max="10" step="0.005" />
+                  <span class="field-error" data-error-for="assumption_egressCostPerGb"></span>
+                </div>
+                <div class="field">
+                  <label for="restoreOperationFeePerGb">Restore Ops Rate ($ / GB)</label>
+                  <input id="restoreOperationFeePerGb" type="number" min="0" max="10" step="0.005" />
+                  <span class="field-error" data-error-for="assumption_restoreOperationFeePerGb"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Monthly &amp; Risk-Adjusted DR Cost Breakdown</h3>
+              </div>
+              <div id="drCostBreakdown" class="metric-table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Interactive Charts -->
+        <section id="analytics" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Interactive Analytics</h2>
+              <p class="section-desc">
+                Visualizing RPO trade-offs, cost breakdowns, storage growth, and recovery timelines.
+              </p>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="panel chart-panel">
+              <h3>RPO Target vs. Provisioned Cost &amp; Risk</h3>
+              <div class="chart-box">
+                <canvas id="rpoTradeoffChart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel chart-panel">
+              <h3>Monthly Resilience Cost Composition</h3>
+              <div class="chart-box">
+                <canvas id="costBreakdownChart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel chart-panel">
+              <h3>Backup Storage Growth Across Retention</h3>
+              <div class="chart-box">
+                <canvas id="storageGrowthChart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel chart-panel">
+              <h3>Recovery Time Phases vs. Required RTO</h3>
+              <div class="chart-box">
+                <canvas id="rtoTimelineChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Transparent Formulas & Assumptions -->
+        <section id="formulas" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Formulas &amp; Calculation Assumptions</h2>
+              <p class="section-desc">
+                Every metric above is computed transparently using the formulas and planning rates below.
+              </p>
+            </div>
+          </div>
+          <div id="formulasContainer" class="formulas-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reliable CDN Libraries with Subresource Integrity (SRI) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+    integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"
+    integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
