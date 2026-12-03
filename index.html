@@ -23,6 +23,7 @@
 <body>
   <!-- 3D Layered Atmospheric Background (Non-blocking) -->
   <div class="bg-atmosphere" aria-hidden="true">
+    <canvas id="bgParticleCanvas" class="bg-particle-canvas"></canvas>
     <div class="bg-orb bg-orb-1" data-parallax-speed="0.06"></div>
     <div class="bg-orb bg-orb-2" data-parallax-speed="-0.04"></div>
     <div class="bg-orb bg-orb-3" data-parallax-speed="0.03"></div>
@@ -36,63 +37,85 @@
     </svg>
   </div>
 
-  <div class="app-shell">
+  <div id="appShell" class="app-shell">
     <!-- Mobile Sidebar Overlay -->
     <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
 
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-brand">
-        <img src="./assets/favicon.svg" alt="" class="brand-logo" width="34" height="34" />
-        <div>
-          <span class="brand-title">RPO/RTO</span>
-          <span class="brand-subtitle">Cloud Resilience Suite</span>
+        <div class="brand-left">
+          <img src="./assets/favicon.svg" alt="" class="brand-logo" width="34" height="34" />
+          <div class="brand-text">
+            <span class="brand-title">CloudResilience</span>
+            <span class="brand-subtitle">RPO / RTO Suite</span>
+          </div>
         </div>
+        <button
+          id="sidebarCollapseBtn"
+          class="sidebar-collapse-btn"
+          type="button"
+          title="Collapse sidebar"
+          aria-label="Collapse desktop sidebar"
+          aria-expanded="true"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
       </div>
 
       <nav class="sidebar-nav">
-        <a href="#dashboard" class="nav-link active" data-nav="dashboard">
+        <a href="#dashboard" class="nav-link active" data-nav="dashboard" title="Overview">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="9" rx="1.5" />
             <rect x="14" y="3" width="7" height="5" rx="1.5" />
             <rect x="14" y="12" width="7" height="9" rx="1.5" />
             <rect x="3" y="16" width="7" height="5" rx="1.5" />
           </svg>
-          Dashboard
+          <span class="nav-label">Overview</span>
         </a>
-        <a href="#calculators" class="nav-link" data-nav="calculators">
+        <a href="#calculators" class="nav-link" data-nav="calculators" title="RPO/RTO Calculator">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 3" />
           </svg>
-          RPO &amp; RTO Calculator
+          <span class="nav-label">RPO/RTO Calculator</span>
         </a>
-        <a href="#backup-storage" class="nav-link" data-nav="backup-storage">
+        <a href="#backup-storage" class="nav-link" data-nav="backup-storage" title="Backup Planner">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <ellipse cx="12" cy="5" rx="8" ry="3" />
             <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
             <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
           </svg>
-          Backup Planner
+          <span class="nav-label">Backup Planner</span>
         </a>
-        <a href="#dr-pricing" class="nav-link" data-nav="dr-pricing">
+        <a href="#dr-pricing" class="nav-link" data-nav="dr-pricing" title="Cost Estimator">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
           </svg>
-          Cost Estimator
+          <span class="nav-label">Cost Estimator</span>
         </a>
-        <a href="#analytics" class="nav-link" data-nav="analytics">
+        <a href="#analytics" class="nav-link" data-nav="analytics" title="Analytics">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 3v18h18" />
             <path d="M7 15l4-4 4 3 5-6" />
           </svg>
-          Analytics &amp; Charts
+          <span class="nav-label">Analytics</span>
         </a>
-        <a href="#formulas" class="nav-link" data-nav="formulas">
+        <a href="#formulas" class="nav-link" data-nav="formulas" title="Reports">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 19h16M4 5h16M9 9l3 6 3-6" />
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M8 13h8M8 17h5" />
           </svg>
-          Formulas &amp; Assumptions
+          <span class="nav-label">Reports</span>
+        </a>
+        <a href="#dr-pricing" class="nav-link" data-nav="settings" title="Settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="nav-label">Settings</span>
         </a>
       </nav>
 
@@ -120,7 +143,12 @@
             ☰
           </button>
           <div>
-            <h1 class="page-title">Cloud Resilience &amp; DR Dashboard</h1>
+            <div class="breadcrumb" aria-label="Breadcrumb">
+              <span>CloudResilience</span>
+              <span class="breadcrumb-sep">/</span>
+              <span id="breadcrumbCurrent" class="breadcrumb-current">Overview</span>
+            </div>
+            <h1 class="page-title">Cloud Resilience Dashboard</h1>
             <p id="activeScenarioSubtitle" class="page-subtitle">
               Active Scenario: Payroll System (Required RPO: 1 hr)
             </p>
@@ -128,10 +156,45 @@
         </div>
 
         <div class="topbar-actions">
+          <div class="topbar-search">
+            <svg class="topbar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <label for="dashboardSearchInput" class="sr-only">Jump to section</label>
+            <input
+              id="dashboardSearchInput"
+              class="search-input"
+              type="search"
+              placeholder="Jump to RPO, RTO, Cost, Charts..."
+            />
+          </div>
+
           <div class="preset-control">
             <label for="presetSelect" class="sr-only">Load Scenario Preset</label>
             <select id="presetSelect" class="select-input"></select>
           </div>
+
+          <div class="notif-wrap">
+            <button
+              id="notificationBtn"
+              class="icon-btn"
+              type="button"
+              aria-label="System notifications"
+              aria-expanded="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="notifDot" class="notif-dot"></span>
+            </button>
+            <div id="notificationPopover" class="notif-popover hidden" role="dialog" aria-label="Notifications">
+              <div class="notif-popover-title">Resilience Status Alerts</div>
+              <div id="notificationList"></div>
+            </div>
+          </div>
+
           <button
             id="themeToggleBtn"
             class="icon-btn theme-toggle-btn"
@@ -147,12 +210,18 @@
             </svg>
             <span id="themeToggleLabel">Dark Mode</span>
           </button>
+
           <button id="resetBtn" class="btn btn-secondary" type="button">
             Reset Scenario
           </button>
           <button id="downloadPdfBtn" class="btn btn-primary" type="button">
             Download PDF Report
           </button>
+
+          <div class="user-pill" title="Signed-in workspace profile">
+            <span class="user-avatar">CA</span>
+            <span class="user-name">Cloud Architect</span>
+          </div>
         </div>
       </header>
 
@@ -163,8 +232,24 @@
           <span id="validationSummaryText"></span>
         </div>
 
-        <!-- A. Hero / Welcome Section -->
+        <!-- A. Main Dashboard Header & Hero Section -->
         <section id="dashboard" class="section reveal-section">
+          <div class="dashboard-header-bar">
+            <div>
+              <h2>Cloud Resilience Dashboard</h2>
+              <p class="section-desc">
+                Monitor, analyze and optimize your disaster recovery readiness.
+              </p>
+            </div>
+            <div class="dashboard-meta">
+              <span id="dashboardCurrentDate" class="date-chip">Today</span>
+              <span id="systemStatusBadge" class="badge badge-success">All Targets Met</span>
+              <button id="refreshDashboardBtn" class="btn btn-secondary" type="button">
+                Refresh Dashboard
+              </button>
+            </div>
+          </div>
+
           <div class="hero-card">
             <div class="hero-content">
               <span class="hero-pill">Cloud Disaster Recovery &amp; Backup Planning</span>
@@ -181,100 +266,185 @@
             <div class="hero-visual" aria-hidden="true">
               <svg width="160" height="130" viewBox="0 0 160 130" fill="none">
                 <rect x="10" y="16" width="140" height="98" rx="14" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" />
-                <path d="M80 34l30 12v22c0 19-12.5 34.5-30 40-17.5-5.5-30-21-30-40V46l30-12z" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.5" />
+                <path d="M80 34l30 12v22c0 19-12.5 34.5-30 40-17.5-5.5-30-21-30-40V46l30-12z" fill="rgba(0,212,255,0.22)" stroke="#00d4ff" stroke-width="2.5" />
                 <path d="M68 68l8 8 16-16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
           </div>
 
           <!-- B. 6 Executive KPI Cards -->
-          <div class="section-header">
-            <div>
-              <h2>Executive Resilience KPIs</h2>
-              <p class="section-desc">
-                Real-time summary of your targets, recovery readiness, and estimated monthly budget.
-              </p>
-            </div>
-            <span class="badge badge-info">100% Client-Side Engine</span>
-          </div>
-
           <div class="kpi-grid-6">
             <!-- KPI 1: Required RPO -->
-            <article class="kpi-card">
+            <article class="kpi-card kpi-accent-blue">
               <div class="kpi-header">
                 <div class="kpi-title-wrap">
+                  <span class="kpi-icon-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </span>
                   <span class="kpi-label">Required RPO</span>
                   <button type="button" class="tooltip-trigger" data-tooltip="The maximum amount of recent data (measured in time) your business can afford to lose during an outage.">?</button>
                 </div>
                 <span class="badge badge-neutral">Target</span>
               </div>
-              <div id="kpiRequiredRpo" class="kpi-value-lg">1 hr</div>
-              <p class="kpi-foot">Maximum tolerable data loss window</p>
+              <div id="kpiRequiredRpo" class="kpi-value-lg kpi-value-glow">1 hr</div>
+              <p class="kpi-foot">Maximum tolerable data-loss target</p>
             </article>
 
             <!-- KPI 2: Achievable RPO -->
-            <article class="kpi-card">
+            <article class="kpi-card kpi-accent-cyan">
               <div class="kpi-header">
                 <div class="kpi-title-wrap">
+                  <span class="kpi-icon-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </span>
                   <span class="kpi-label">Achievable RPO</span>
                   <button type="button" class="tooltip-trigger" data-tooltip="Actual data-loss window based on your Backup Interval plus DR Replication Lag.">?</button>
                 </div>
                 <span id="kpiRpoStatus" class="badge badge-success">Meets Target</span>
               </div>
-              <div id="kpiAchievableRpo" class="kpi-value-lg accent">50 min</div>
+              <div class="kpi-body-row">
+                <div id="kpiAchievableRpo" class="kpi-value-lg accent kpi-value-glow">50 min</div>
+                <div class="kpi-ring-wrap" title="Achievable RPO vs Required RPO utilization">
+                  <svg class="kpi-ring-svg" viewBox="0 0 54 54" aria-hidden="true">
+                    <circle class="kpi-ring-track" cx="27" cy="27" r="22" />
+                    <circle id="kpiRpoRing" class="kpi-ring-progress" cx="27" cy="27" r="22" stroke-dasharray="138.23" stroke-dashoffset="23.5" />
+                  </svg>
+                  <span id="kpiRpoRingPct" class="kpi-ring-text">83%</span>
+                </div>
+              </div>
               <p id="kpiRpoDetail" class="kpi-foot">Data at risk: 1.39 GB / incident</p>
             </article>
 
             <!-- KPI 3: Required RTO -->
-            <article class="kpi-card">
+            <article class="kpi-card kpi-accent-violet">
               <div class="kpi-header">
                 <div class="kpi-title-wrap">
+                  <span class="kpi-icon-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                  </span>
                   <span class="kpi-label">Required RTO</span>
                   <button type="button" class="tooltip-trigger" data-tooltip="The maximum acceptable downtime before your application must be back online.">?</button>
                 </div>
                 <span class="badge badge-neutral">SLA Target</span>
               </div>
-              <div id="kpiRequiredRto" class="kpi-value-lg">4 hr</div>
+              <div id="kpiRequiredRto" class="kpi-value-lg kpi-value-glow">4 hr</div>
               <p class="kpi-foot">Maximum tolerable downtime SLA</p>
             </article>
 
             <!-- KPI 4: Estimated Recovery Time -->
-            <article class="kpi-card">
+            <article class="kpi-card kpi-accent-emerald">
               <div class="kpi-header">
                 <div class="kpi-title-wrap">
+                  <span class="kpi-icon-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                  </span>
                   <span class="kpi-label">Estimated Recovery Time</span>
                   <button type="button" class="tooltip-trigger" data-tooltip="Sum of Detection, DR Provisioning, Data Restore, and App Validation phases.">?</button>
                 </div>
                 <span id="kpiRtoStatus" class="badge badge-success">Meets Target</span>
               </div>
-              <div id="kpiEstimatedRto" class="kpi-value-lg accent">3.22 hr</div>
+              <div class="kpi-body-row">
+                <div id="kpiEstimatedRto" class="kpi-value-lg accent kpi-value-glow">3.22 hr</div>
+                <div class="kpi-ring-wrap" title="Estimated Recovery Time vs Required RTO utilization">
+                  <svg class="kpi-ring-svg" viewBox="0 0 54 54" aria-hidden="true">
+                    <circle class="kpi-ring-track" cx="27" cy="27" r="22" />
+                    <circle id="kpiRtoRing" class="kpi-ring-progress" cx="27" cy="27" r="22" stroke-dasharray="138.23" stroke-dashoffset="26.8" />
+                  </svg>
+                  <span id="kpiRtoRingPct" class="kpi-ring-text">81%</span>
+                </div>
+              </div>
               <p id="kpiRtoDetail" class="kpi-foot">Margin: 46.7 min ahead of SLA</p>
             </article>
 
             <!-- KPI 5: Recommended Backup Frequency -->
-            <article class="kpi-card">
+            <article class="kpi-card kpi-accent-sky">
               <div class="kpi-header">
                 <div class="kpi-title-wrap">
+                  <span class="kpi-icon-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <ellipse cx="12" cy="5" rx="8" ry="3" />
+                      <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+                      <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
+                    </svg>
+                  </span>
                   <span class="kpi-label">Recommended Backup Frequency</span>
                   <button type="button" class="tooltip-trigger" data-tooltip="Suggested backup cadence (Required RPO minus Replication Lag) so backups stay within your RPO goal.">?</button>
                 </div>
                 <span id="kpiBackupTierBadge" class="badge badge-info">Policy</span>
               </div>
-              <div id="kpiBackupFreq" class="kpi-value-lg">Every 55 min</div>
+              <div id="kpiBackupFreq" class="kpi-value-lg kpi-value-glow">Every 55 min</div>
               <p id="kpiBackupMethod" class="kpi-foot">High-Frequency Incremental</p>
             </article>
 
             <!-- KPI 6: Estimated Monthly Cost -->
-            <article class="kpi-card">
+            <article class="kpi-card kpi-accent-amber">
               <div class="kpi-header">
                 <div class="kpi-title-wrap">
+                  <span class="kpi-icon-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                  </span>
                   <span class="kpi-label">Estimated Monthly Cost</span>
-                  <button type="button" class="tooltip-trigger" data-tooltip="Monthly Backup Storage plus DR Standby Infrastructure based on configurable planning assumptions.">?</button>
+                  <button type="button" class="tooltip-trigger" data-tooltip="Assumption-based planning estimate for Backup Storage + DR Standby (not live Azure pricing).">?</button>
                 </div>
                 <span class="badge badge-warning">Assumed Rates</span>
               </div>
-              <div id="kpiMonthlyCost" class="kpi-value-lg">$1,107.72</div>
-              <p id="kpiCostDetail" class="kpi-foot">Risk-Adjusted Total: $5,784.20/mo</p>
+              <div id="kpiMonthlyCost" class="kpi-value-lg kpi-value-glow">$1,107.72</div>
+              <p id="kpiCostDetail" class="kpi-foot">Assumption-based estimate · Risk-adj: $5,784.20/mo</p>
+            </article>
+          </div>
+
+          <!-- C. Structured Operations Overview (Readiness, Recent Activity, Quick Actions) -->
+          <div class="dash-ops-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <h3>Readiness &amp; Backup Health Summary</h3>
+                <span id="dashReadinessBadge" class="badge badge-success">Ready</span>
+              </div>
+              <div id="dashReadinessSummary" class="metric-table-wrap"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h3>Recent Session Activity</h3>
+                <span class="badge badge-neutral">Live Log</span>
+              </div>
+              <ul id="recentActivityList" class="activity-list"></ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h3>Quick Action Shortcuts</h3>
+              </div>
+              <div class="quick-actions-grid">
+                <a href="#calculators" class="quick-action-btn">
+                  <span>RPO / RTO Workspace</span>
+                  <span class="quick-action-sub">Adjust targets &amp; throughput</span>
+                </a>
+                <a href="#backup-storage" class="quick-action-btn">
+                  <span>Backup Planner</span>
+                  <span class="quick-action-sub">Configure retention &amp; tier</span>
+                </a>
+                <a href="#dr-pricing" class="quick-action-btn">
+                  <span>Cost Estimator</span>
+                  <span class="quick-action-sub">Customize DR strategy &amp; rates</span>
+                </a>
+                <button id="quickPdfBtn" type="button" class="quick-action-btn">
+                  <span>Export PDF Report</span>
+                  <span class="quick-action-sub">Download executive summary</span>
+                </button>
+              </div>
             </article>
           </div>
         </section>
@@ -352,6 +522,141 @@
                 <path d="M157 40h150" stroke="#059669" stroke-width="3" />
                 <text x="176" y="61" fill="#475569" font-size="11" font-weight="600">RTO = Max Downtime</text>
               </svg>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2.5 Interactive RPO/RTO Disaster Recovery Simulation -->
+        <section id="dr-visualization" class="section reveal-section">
+          <div class="section-header">
+            <div>
+              <h2>Interactive RPO &amp; RTO Disaster Recovery Simulation</h2>
+              <p class="section-desc">
+                Estimated planning model updating live from your inputs—simulated stages are calculations, not live operational timestamps.
+              </p>
+            </div>
+            <span class="badge badge-info">Estimated Planning Model</span>
+          </div>
+
+          <div class="sim-grid">
+            <!-- RPO Timeline & Data Loss Exposure -->
+            <article class="panel">
+              <div class="panel-header">
+                <h3>RPO Timeline &amp; Data-Loss Window</h3>
+                <span id="simRpoBadge" class="badge badge-success">Compliant</span>
+              </div>
+
+              <div class="sim-timeline">
+                <div class="sim-track-wrap">
+                  <div class="sim-connector">
+                    <div id="simRpoBar" class="sim-connector-fill" style="width: 83%"></div>
+                  </div>
+                  <div class="sim-nodes">
+                    <div class="sim-node">
+                      <span class="sim-node-dot success"></span>
+                      <span class="sim-node-title">Last Backup</span>
+                      <span id="simRpoBackupInterval" class="sim-node-val">45 min</span>
+                    </div>
+                    <div class="sim-node">
+                      <span class="sim-node-dot violet"></span>
+                      <span class="sim-node-title">Replication Lag</span>
+                      <span id="simRpoLagVal" class="sim-node-val">5 min</span>
+                    </div>
+                    <div class="sim-node">
+                      <span class="sim-node-dot danger"></span>
+                      <span class="sim-node-title">Failure Point</span>
+                      <span id="simRpoWindowVal" class="sim-node-val">50 min</span>
+                    </div>
+                    <div class="sim-node">
+                      <span class="sim-node-dot"></span>
+                      <span class="sim-node-title">Target RPO</span>
+                      <span id="simRpoTargetVal" class="sim-node-val">1 hr</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="metric-tiles">
+                  <div class="metric-tile">
+                    <span class="metric-tile-label">Data Exposure</span>
+                    <span id="simDataExposureGb" class="metric-tile-value accent">1.39 GB</span>
+                    <span id="simDataExposureTx" class="metric-tile-sub">10,000 tx</span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-tile-label">Backup Frequency</span>
+                    <span id="simBackupFreqVal" class="metric-tile-value">32.0 / day</span>
+                    <span class="metric-tile-sub">Configured cadence</span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-tile-label">Exposure Cost</span>
+                    <span id="simExposureCostVal" class="metric-tile-value">$625.00</span>
+                    <span class="metric-tile-sub">Estimated / incident</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- RTO Recovery Timeline & Stages -->
+            <article class="panel">
+              <div class="panel-header">
+                <h3>RTO Recovery Timeline &amp; Estimated Stages</h3>
+                <span id="simRtoBadge" class="badge badge-success">Meets SLA</span>
+              </div>
+
+              <div class="sim-stages">
+                <div class="sim-stage-row">
+                  <div class="sim-stage-head">
+                    <span class="sim-stage-left">
+                      1. Failure Detection
+                      <span class="sim-stage-tag">Estimated</span>
+                    </span>
+                    <span id="simStageDetectVal" class="sim-stage-dur">10 min</span>
+                  </div>
+                  <div class="sim-stage-track">
+                    <div id="simStageDetectBar" class="sim-stage-bar" style="width: 5%"></div>
+                  </div>
+                </div>
+
+                <div class="sim-stage-row">
+                  <div class="sim-stage-head">
+                    <span class="sim-stage-left">
+                      2. Recovery Initiation &amp; Provisioning
+                      <span class="sim-stage-tag">Estimated</span>
+                    </span>
+                    <span id="simStageProvisionVal" class="sim-stage-dur">30 min</span>
+                  </div>
+                  <div class="sim-stage-track">
+                    <div id="simStageProvisionBar" class="sim-stage-bar" style="width: 16%"></div>
+                  </div>
+                </div>
+
+                <div class="sim-stage-row">
+                  <div class="sim-stage-head">
+                    <span class="sim-stage-left">
+                      3. Data Restoration
+                      <span class="sim-stage-tag">Estimated</span>
+                    </span>
+                    <span id="simStageRestoreVal" class="sim-stage-dur">2.22 hr</span>
+                  </div>
+                  <div class="sim-stage-track">
+                    <div id="simStageRestoreBar" class="sim-stage-bar" style="width: 69%"></div>
+                  </div>
+                </div>
+
+                <div class="sim-stage-row">
+                  <div class="sim-stage-head">
+                    <span class="sim-stage-left">
+                      4. Validation &amp; Service Availability
+                      <span class="sim-stage-tag">Estimated</span>
+                    </span>
+                    <span id="simStageVerifyVal" class="sim-stage-dur">20 min</span>
+                  </div>
+                  <div class="sim-stage-track">
+                    <div id="simStageVerifyBar" class="sim-stage-bar" style="width: 10%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="simRtoFooter" class="summary-strip"></div>
             </article>
           </div>
         </section>

@@ -14,7 +14,8 @@ import { SCENARIO_PRESETS, getPresetInputs } from './presets.js';
 import { calculateAll, formatDuration } from './calculators.js';
 import { renderAllCharts } from './charts.js';
 import { downloadPdfReport } from './pdfReport.js';
-import { initEffects, pulseIfChanged } from './effects.js';
+import { initEffects, pulseIfChanged, animateNumericValue } from './effects.js';
+import { initBackground } from './background.js';
 
 const THEME_STORAGE_KEY = 'rpo-rto-theme';
 
@@ -261,41 +262,64 @@ function setStatusBadge(el, ok, passText, failText) {
   el.className = `badge ${ok ? 'badge-success' : 'badge-danger'}`;
 }
 
+function updateKpiRing(ringId, pctId, actual, target, isMet) {
+  const ringEl = document.getElementById(ringId);
+  const pctEl = document.getElementById(pctId);
+  if (!ringEl || !pctEl) return;
+
+  const circumference = 138.23;
+  const rawPct = (actual / Math.max(1, target)) * 100;
+  const clampedPct = Math.min(100, Math.max(4, rawPct));
+  ringEl.style.strokeDashoffset = String(circumference * (1 - clampedPct / 100));
+  pctEl.textContent = `${Math.round(rawPct)}%`;
+
+  ringEl.classList.remove('warning', 'danger');
+  if (!isMet) {
+    ringEl.classList.add('danger');
+  } else if (rawPct >= 85) {
+    ringEl.classList.add('warning');
+  }
+}
+
 function renderDashboard(results) {
   const { inputs, rpo, rto, backupPlan, drCost } = results;
 
   document.getElementById('activeScenarioSubtitle').textContent =
     `Active Scenario: ${inputs.workloadName} (Required RPO: ${formatDuration(rpo.requiredRpoMinutes)})`;
 
-  // KPIs with value-change pulse animation
+  // KPIs with smooth number-counting & progress rings
   setStatusBadge(document.getElementById('kpiRpoStatus'), rpo.rpoMet, 'Meets Target', 'RPO Gap');
   setStatusBadge(document.getElementById('rpoPanelBadge'), rpo.rpoMet, 'Compliant', 'Exceeds Target');
-  pulseIfChanged(document.getElementById('kpiRequiredRpo'), formatDuration(rpo.requiredRpoMinutes));
-  pulseIfChanged(document.getElementById('kpiAchievableRpo'), formatDuration(rpo.achievableRpoMinutes));
+  animateNumericValue(document.getElementById('kpiRequiredRpo'), rpo.requiredRpoMinutes, formatDuration);
+  animateNumericValue(document.getElementById('kpiAchievableRpo'), rpo.achievableRpoMinutes, formatDuration);
+  updateKpiRing('kpiRpoRing', 'kpiRpoRingPct', rpo.achievableRpoMinutes, rpo.requiredRpoMinutes, rpo.rpoMet);
   document.getElementById('kpiRpoDetail').textContent =
     `Data at risk: ${rpo.dataAtRiskGb.toFixed(2)} GB (${fmtMoney(rpo.dataLossExposurePerIncident)} / incident)`;
 
   setStatusBadge(document.getElementById('kpiRtoStatus'), rto.rtoMet, 'Meets Target', 'RTO Gap');
   setStatusBadge(document.getElementById('rtoPanelBadge'), rto.rtoMet, 'Compliant', 'Exceeds Target');
-  pulseIfChanged(document.getElementById('kpiRequiredRto'), formatDuration(rto.requiredRtoMinutes));
-  pulseIfChanged(document.getElementById('kpiEstimatedRto'), formatDuration(rto.estimatedRecoveryMinutes));
+  animateNumericValue(document.getElementById('kpiRequiredRto'), rto.requiredRtoMinutes, formatDuration);
+  animateNumericValue(document.getElementById('kpiEstimatedRto'), rto.estimatedRecoveryMinutes, formatDuration);
+  updateKpiRing('kpiRtoRing', 'kpiRtoRingPct', rto.estimatedRecoveryMinutes, rto.requiredRtoMinutes, rto.rtoMet);
   const rtoDelta = rto.requiredRtoMinutes - rto.estimatedRecoveryMinutes;
   document.getElementById('kpiRtoDetail').textContent = rto.rtoMet
     ? `Margin: ${formatDuration(rtoDelta)} ahead of SLA`
     : `Overrun: ${formatDuration(rto.rtoGapMinutes)} past SLA`;
 
-  pulseIfChanged(
+  animateNumericValue(
     document.getElementById('kpiBackupFreq'),
-    `Every ${formatDuration(backupPlan.recommendedIntervalMinutes)}`
+    backupPlan.recommendedIntervalMinutes,
+    (v) => `Every ${formatDuration(v)}`
   );
   document.getElementById('kpiBackupMethod').textContent = backupPlan.recommendedTier;
 
-  pulseIfChanged(
+  animateNumericValue(
     document.getElementById('kpiMonthlyCost'),
-    fmtMoney(drCost.totalMonthlyProvisionedCost)
+    drCost.totalMonthlyProvisionedCost,
+    fmtMoney
   );
   document.getElementById('kpiCostDetail').textContent =
-    `Risk-Adjusted Total: ${fmtMoney(drCost.totalMonthlyRiskAdjustedCost)}/mo`;
+    `Assumption-based estimate · Risk-adj: ${fmtMoney(drCost.totalMonthlyRiskAdjustedCost)}/mo`;
 
   buildSummaryStrip(document.getElementById('rpoSummaryStrip'), [
     { label: 'Required RPO', value: formatDuration(rpo.requiredRpoMinutes) },
@@ -472,11 +496,128 @@ function renderAnalysisWorkspace(results) {
     `Longest: ${longest.name} (${formatDuration(longest.val)})`;
 }
 
+const sessionActivities = [];
+
+function logActivity(action) {
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  sessionActivities.unshift({ action, time });
+  if (sessionActivities.length > 5) sessionActivities.pop();
+
+  const list = document.getElementById('recentActivityList');
+  if (!list) return;
+  list.textContent = '';
+  sessionActivities.forEach(({ action: act, time: t }) => {
+    const li = createEl('li', 'activity-item');
+    li.appendChild(createEl('span', '', act));
+    li.appendChild(createEl('span', 'activity-time', t));
+    list.appendChild(li);
+  });
+}
+
+function renderDashboardOps(results) {
+  const { rpo, rto, backupPlan, storage, metadata } = results;
+  const allMet = rpo.rpoMet && rto.rtoMet;
+
+  const sysBadge = document.getElementById('systemStatusBadge');
+  if (sysBadge) {
+    setStatusBadge(sysBadge, allMet, 'All Targets Met', 'Attention Required');
+  }
+
+  const readinessBadge = document.getElementById('dashReadinessBadge');
+  if (readinessBadge) {
+    setStatusBadge(readinessBadge, allMet, 'Ready', 'Gap Detected');
+  }
+
+  const summaryWrap = document.getElementById('dashReadinessSummary');
+  if (summaryWrap) {
+    buildMetricTable(summaryWrap, [
+      { label: 'RPO Readiness', value: rpo.rpoMet ? 'Compliant' : `Gap (+${formatDuration(rpo.rpoGapMinutes)})` },
+      { label: 'RTO Readiness', value: rto.rtoMet ? 'Compliant' : `Gap (+${formatDuration(rto.rtoGapMinutes)})` },
+      { label: 'Backup Health Policy', value: backupPlan.recommendedTier },
+      { label: 'Protected Volume', value: `${storage.totalProtectedStorageGb.toFixed(1)} GB` },
+      { label: 'DR Architecture', value: metadata.drStrategyLabel }
+    ]);
+  }
+
+  const notifList = document.getElementById('notificationList');
+  const notifDot = document.getElementById('notifDot');
+  if (notifList) {
+    notifList.textContent = '';
+    const alerts = [];
+    if (!rpo.rpoMet) {
+      alerts.push(`RPO Gap: Achievable (${formatDuration(rpo.achievableRpoMinutes)}) exceeds ${formatDuration(rpo.requiredRpoMinutes)}.`);
+    }
+    if (!rto.rtoMet) {
+      alerts.push(`RTO Gap: Est. recovery (${formatDuration(rto.estimatedRecoveryMinutes)}) exceeds ${formatDuration(rto.requiredRtoMinutes)}.`);
+    }
+    if (!results.validation.isValid) {
+      alerts.push(`${Object.keys(results.validation.errors).length} input(s) clamped to valid bounds.`);
+    }
+    if (alerts.length === 0) {
+      alerts.push('All RPO and RTO recovery targets are currently compliant.');
+    }
+    if (notifDot) {
+      notifDot.style.background = rpo.rpoMet && rto.rtoMet ? 'var(--status-success)' : 'var(--status-danger)';
+    }
+    alerts.forEach((msg) => {
+      notifList.appendChild(createEl('div', 'notif-item', msg));
+    });
+  }
+}
+
+function renderDrSimulation(results) {
+  const { inputs, rpo, rto, backupPlan } = results;
+  const simRpoBadge = document.getElementById('simRpoBadge');
+  if (!simRpoBadge) return;
+
+  setStatusBadge(simRpoBadge, rpo.rpoMet, 'Compliant', 'RPO Exceeded');
+  const rpoBar = document.getElementById('simRpoBar');
+  const rpoPct = Math.min(100, Math.max(5, (rpo.achievableRpoMinutes / Math.max(1, rpo.requiredRpoMinutes)) * 100));
+  rpoBar.style.width = `${rpoPct}%`;
+  rpoBar.classList.toggle('danger', !rpo.rpoMet);
+
+  document.getElementById('simRpoBackupInterval').textContent = formatDuration(inputs.configuredBackupIntervalMinutes);
+  document.getElementById('simRpoLagVal').textContent = formatDuration(rpo.replicationLagMinutes);
+  document.getElementById('simRpoWindowVal').textContent = formatDuration(rpo.achievableRpoMinutes);
+  document.getElementById('simRpoTargetVal').textContent = formatDuration(rpo.requiredRpoMinutes);
+
+  document.getElementById('simDataExposureGb').textContent = `${rpo.dataAtRiskGb.toFixed(2)} GB`;
+  document.getElementById('simDataExposureTx').textContent =
+    `${Math.round(rpo.transactionsAtRisk).toLocaleString('en-US')} tx`;
+  document.getElementById('simBackupFreqVal').textContent = `${backupPlan.backupsPerDay.toFixed(1)} / day`;
+  document.getElementById('simExposureCostVal').textContent = fmtMoney(rpo.dataLossExposurePerIncident);
+
+  const simRtoBadge = document.getElementById('simRtoBadge');
+  setStatusBadge(simRtoBadge, rto.rtoMet, 'Meets SLA', 'RTO Exceeded');
+
+  const p = rto.phases;
+  const total = Math.max(0.01, rto.estimatedRecoveryMinutes);
+  document.getElementById('simStageDetectVal').textContent = formatDuration(p.detectionMinutes);
+  document.getElementById('simStageDetectBar').style.width = `${Math.max(2, (p.detectionMinutes / total) * 100)}%`;
+
+  document.getElementById('simStageProvisionVal').textContent = formatDuration(p.provisioningMinutes);
+  document.getElementById('simStageProvisionBar').style.width = `${Math.max(2, (p.provisioningMinutes / total) * 100)}%`;
+
+  document.getElementById('simStageRestoreVal').textContent = formatDuration(p.dataRestoreMinutes);
+  document.getElementById('simStageRestoreBar').style.width = `${Math.max(2, (p.dataRestoreMinutes / total) * 100)}%`;
+
+  document.getElementById('simStageVerifyVal').textContent = formatDuration(p.verificationMinutes);
+  document.getElementById('simStageVerifyBar').style.width = `${Math.max(2, (p.verificationMinutes / total) * 100)}%`;
+
+  buildSummaryStrip(document.getElementById('simRtoFooter'), [
+    { label: 'Est. Total Recovery', value: formatDuration(rto.estimatedRecoveryMinutes) },
+    { label: 'Required RTO', value: formatDuration(rto.requiredRtoMinutes) },
+    { label: 'Est. Downtime Cost', value: fmtMoney(rto.downtimeCostPerIncident) }
+  ]);
+}
+
 function recalculateAndRender() {
   const results = calculateAll(state.inputs, state.assumptions);
   state.latestResults = results;
   renderValidation(results.validation);
   renderDashboard(results);
+  renderDashboardOps(results);
+  renderDrSimulation(results);
   renderAnalysisWorkspace(results);
   renderTables(results);
   renderFormulas(results);
@@ -506,9 +647,69 @@ function wireNavigation() {
     link.addEventListener('click', () => {
       document.querySelectorAll('.nav-link').forEach((l) => l.classList.remove('active'));
       link.classList.add('active');
+      const labelEl = link.querySelector('.nav-label');
+      const bc = document.getElementById('breadcrumbCurrent');
+      if (bc && labelEl) bc.textContent = labelEl.textContent;
       closeDrawer();
     });
   });
+
+  // Desktop sidebar collapse toggle
+  const shell = document.getElementById('appShell');
+  const collapseBtn = document.getElementById('sidebarCollapseBtn');
+  if (shell && collapseBtn) {
+    try {
+      if (localStorage.getItem('rpo-rto-sidebar-collapsed') === '1') {
+        shell.classList.add('sidebar-collapsed');
+        collapseBtn.setAttribute('aria-expanded', 'false');
+      }
+    } catch {}
+    collapseBtn.addEventListener('click', () => {
+      const collapsed = shell.classList.toggle('sidebar-collapsed');
+      collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+      try {
+        localStorage.setItem('rpo-rto-sidebar-collapsed', collapsed ? '1' : '0');
+      } catch {}
+    });
+  }
+
+  // Notification popover toggle
+  const notifBtn = document.getElementById('notificationBtn');
+  const notifPop = document.getElementById('notificationPopover');
+  if (notifBtn && notifPop) {
+    notifBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = notifPop.classList.toggle('hidden');
+      notifBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+    document.addEventListener('click', (e) => {
+      if (!notifPop.contains(e.target) && e.target !== notifBtn) {
+        notifPop.classList.add('hidden');
+        notifBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Quick search jump
+  const searchInput = document.getElementById('dashboardSearchInput');
+  if (searchInput) {
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) return;
+      const map = [
+        [['overview', 'dashboard', 'kpi', 'home'], '#dashboard'],
+        [['rpo', 'rto', 'calculator', 'throughput'], '#calculators'],
+        [['backup', 'storage', 'retention'], '#backup-storage'],
+        [['cost', 'pricing', 'dr', 'setting', 'rate'], '#dr-pricing'],
+        [['chart', 'analytic', 'graph'], '#analytics'],
+        [['report', 'formula', 'assumption'], '#formulas']
+      ];
+      const match = map.find(([keys]) => keys.some((k) => q.includes(k)));
+      const target = document.querySelector(match ? match[1] : '#calculators');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
 }
 
 export function initApp() {
@@ -516,8 +717,21 @@ export function initApp() {
   populateSelectOptions();
   syncFormFromState();
   wireNavigation();
+
+  const dateEl = document.getElementById('dashboardCurrentDate');
+  if (dateEl) {
+    dateEl.textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  }
+
   recalculateAndRender();
+  logActivity('Loaded Payroll System (Default)');
   initEffects();
+  initBackground();
 
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
     const current = document.documentElement.getAttribute('data-theme');
@@ -555,6 +769,7 @@ export function initApp() {
     state.inputs = getPresetInputs(e.target.value);
     syncFormFromState();
     recalculateAndRender();
+    logActivity(`Switched preset: ${preset.name}`);
   });
 
   document.getElementById('resetBtn').addEventListener('click', () => {
@@ -562,17 +777,32 @@ export function initApp() {
     document.getElementById('presetSelect').value = 'payroll';
     syncFormFromState();
     recalculateAndRender();
+    logActivity('Reset scenario to Payroll System');
   });
 
   document.getElementById('resetAssumptionsBtn').addEventListener('click', () => {
     state.assumptions = createDefaultAssumptions();
     syncFormFromState();
     recalculateAndRender();
+    logActivity('Reset pricing assumptions');
   });
 
-  document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+  const refreshBtn = document.getElementById('refreshDashboardBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      recalculateAndRender();
+      logActivity('Refreshed dashboard metrics');
+    });
+  }
+
+  const triggerPdf = () => {
     if (state.latestResults) {
       downloadPdfReport(state.latestResults);
+      logActivity('Generated PDF report');
     }
-  });
+  };
+
+  document.getElementById('downloadPdfBtn').addEventListener('click', triggerPdf);
+  const quickPdfBtn = document.getElementById('quickPdfBtn');
+  if (quickPdfBtn) quickPdfBtn.addEventListener('click', triggerPdf);
 }

@@ -291,11 +291,12 @@
 
 .tooltip-trigger::after {
   content: attr(data-tooltip);
+  display: none;
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  width: 230px;
+  transform: translateX(-50%);
+  width: min(230px, 72vw);
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--bg-tooltip);
@@ -304,16 +305,21 @@
   font-weight: 400;
   line-height: 1.4;
   box-shadow: var(--shadow-md);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
   z-index: 60;
 }
 
 .tooltip-trigger:hover::after,
 .tooltip-trigger:focus-visible::after {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .tooltip-trigger::after {
+    left: auto;
+    right: -6px;
+    transform: none;
+  }
 }
 
 /* Educational Cards */
@@ -1052,5 +1058,482 @@
     transition: none !important;
     animation: none !important;
     transform: none !important;
+  }
+}
+
+/* =========================================================
+   Part 2: Premium KPI Cards (Accents, Icons, Rings, Glow)
+   ========================================================= */
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  border-top: 2px solid var(--kpi-accent, var(--accent-primary));
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 90% 10%,
+    var(--kpi-glow, rgba(22, 119, 255, 0.14)) 0%,
+    transparent 58%
+  );
+  pointer-events: none;
+  opacity: 0.75;
+  transition: opacity 0.25s ease;
+}
+
+.kpi-card:hover::before {
+  opacity: 1;
+}
+
+.kpi-accent-blue {
+  --kpi-accent: #1677ff;
+  --kpi-glow: rgba(22, 119, 255, 0.16);
+}
+
+.kpi-accent-cyan {
+  --kpi-accent: #00d4ff;
+  --kpi-glow: rgba(0, 212, 255, 0.16);
+}
+
+.kpi-accent-violet {
+  --kpi-accent: #865bff;
+  --kpi-glow: rgba(134, 91, 255, 0.16);
+}
+
+.kpi-accent-emerald {
+  --kpi-accent: #10b981;
+  --kpi-glow: rgba(16, 185, 129, 0.16);
+}
+
+.kpi-accent-sky {
+  --kpi-accent: #38bdf8;
+  --kpi-glow: rgba(56, 189, 248, 0.16);
+}
+
+.kpi-accent-amber {
+  --kpi-accent: #f59e0b;
+  --kpi-glow: rgba(245, 158, 11, 0.16);
+}
+
+.kpi-icon-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--kpi-glow, var(--accent-soft));
+  color: var(--kpi-accent, var(--accent-primary));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kpi-body-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kpi-value-glow {
+  text-shadow: 0 0 22px var(--kpi-glow, rgba(22, 119, 255, 0.28));
+}
+
+.kpi-ring-wrap {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-ring-svg {
+  width: 54px;
+  height: 54px;
+  transform: rotate(-90deg);
+}
+
+.kpi-ring-track {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 5;
+}
+
+.kpi-ring-progress {
+  fill: none;
+  stroke: var(--kpi-accent, var(--accent-primary));
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+}
+
+.kpi-ring-progress.warning {
+  stroke: var(--status-warning);
+}
+
+.kpi-ring-progress.danger {
+  stroke: var(--status-danger);
+}
+
+.kpi-ring-text {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-ring-progress {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   Part 3: Enterprise Analytics Chart Panels
+   ========================================================= */
+.chart-panel {
+  position: relative;
+  overflow: hidden;
+  border-top: 2px solid rgba(22, 119, 255, 0.45);
+}
+
+[data-theme='dark'] .chart-panel {
+  background: rgba(11, 23, 48, 0.78);
+  border-top-color: rgba(0, 212, 255, 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.chart-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.09) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.chart-panel h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.chart-panel:hover {
+  border-color: rgba(0, 212, 255, 0.42);
+}
+
+/* =========================================================
+   Part 4: Futuristic Particle Canvas & Ambient Orb Drift
+   ========================================================= */
+.bg-particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bg-orb-1 {
+  animation: orbDriftA 26s ease-in-out infinite alternate;
+}
+
+.bg-orb-2 {
+  animation: orbDriftB 32s ease-in-out infinite alternate;
+}
+
+.bg-orb-3 {
+  animation: orbDriftA 38s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orbDriftA {
+  0% {
+    transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-28px, calc(var(--parallax-y, 0px) + 24px), 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftB {
+  0% {
+    transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1);
+  }
+  100% {
+    transform: translate3d(32px, calc(var(--parallax-y, 0px) - 22px), 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb-1,
+  .bg-orb-2,
+  .bg-orb-3 {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   Part 5: Advanced 3D Glassmorphism & Specular Reflection
+   ========================================================= */
+.kpi-card::after,
+.edu-card::after,
+.quick-action-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(0, 212, 255, 0.14),
+    rgba(134, 91, 255, 0.05) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+[data-theme='light'] .kpi-card::after,
+[data-theme='light'] .edu-card::after,
+[data-theme='light'] .quick-action-btn::after {
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(22, 119, 255, 0.11),
+    rgba(0, 212, 255, 0.05) 42%,
+    transparent 70%
+  );
+}
+
+.kpi-card:hover::after,
+.edu-card:hover::after,
+.quick-action-btn:hover::after {
+  opacity: 1;
+}
+
+.edu-card,
+.quick-action-btn {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.quick-action-btn {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .panel,
+[data-theme='dark'] .kpi-card,
+[data-theme='dark'] .edu-card,
+[data-theme='dark'] .formula-card {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card::after,
+  .edu-card::after,
+  .quick-action-btn::after {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   Part 6: Interactive RPO/RTO Disaster Recovery Simulation
+   ========================================================= */
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 1180px) {
+  .sim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sim-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sim-track-wrap {
+  position: relative;
+  padding: 16px 12px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.sim-connector {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.sim-connector-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1677ff 0%, #00d4ff 55%, #865bff 100%);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-connector-fill.danger {
+  background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+}
+
+.sim-nodes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .sim-nodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sim-node {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.sim-node-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #00d4ff;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.65);
+  margin-bottom: 2px;
+}
+
+.sim-node-dot.danger {
+  background: var(--status-danger);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+}
+
+.sim-node-dot.success {
+  background: var(--status-success);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+}
+
+.sim-node-dot.violet {
+  background: #865bff;
+  box-shadow: 0 0 10px rgba(134, 91, 255, 0.6);
+}
+
+.sim-node-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sim-node-val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sim-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-stage-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.sim-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.sim-stage-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sim-stage-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.sim-stage-dur {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sim-stage-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.sim-stage-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1677ff 0%, #00d4ff 100%);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-connector-fill,
+  .sim-stage-bar {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   Part 7: Accessible Focus-Visible & Touch Target Polish
+   ========================================================= */
+:is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .btn,
+  .icon-btn,
+  .nav-link,
+  .select-input {
+    min-height: 42px;
   }
 }

@@ -81,31 +81,66 @@ function initActiveNavObserver() {
 }
 
 function init3DKpiTilt() {
-  if (prefersReducedMotion()) return;
-  const cards = document.querySelectorAll('.kpi-card');
+  if (prefersReducedMotion()) return () => {};
+  const tiltCards = Array.from(document.querySelectorAll('.kpi-card, .edu-card'));
+  const glowTargets = Array.from(document.querySelectorAll('.kpi-card, .edu-card, .quick-action-btn'));
+  const cleanups = [];
 
-  cards.forEach((card) => {
+  glowTargets.forEach((el) => {
     let rafId = null;
+    let cachedRect = null;
+    const canTilt = tiltCards.includes(el);
 
-    card.addEventListener('pointermove', (e) => {
+    const onEnter = (e) => {
       if (e.pointerType === 'touch') return;
-      if (rafId) cancelAnimationFrame(rafId);
+      cachedRect = el.getBoundingClientRect();
+    };
 
+    const onMove = (e) => {
+      if (e.pointerType === 'touch') return;
+      if (!cachedRect) cachedRect = el.getBoundingClientRect();
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+
+      if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        const rect = card.getBoundingClientRect();
-        const px = (e.clientX - rect.left) / rect.width - 0.5;
-        const py = (e.clientY - rect.top) / rect.height - 0.5;
-        const rotateY = (px * 6).toFixed(2);
-        const rotateX = (-py * 6).toFixed(2);
-        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-      });
-    });
+        const rect = cachedRect;
+        if (!rect || rect.width === 0 || rect.height === 0) return;
+        const rx = (clientX - rect.left) / rect.width;
+        const ry = (clientY - rect.top) / rect.height;
 
-    card.addEventListener('pointerleave', () => {
+        el.style.setProperty('--mx', `${(rx * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(ry * 100).toFixed(1)}%`);
+
+        if (canTilt) {
+          const rotateY = ((rx - 0.5) * 5.5).toFixed(2);
+          const rotateX = (-(ry - 0.5) * 5.5).toFixed(2);
+          el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        }
+      });
+    };
+
+    const onLeave = () => {
       if (rafId) cancelAnimationFrame(rafId);
-      card.style.transform = '';
+      cachedRect = null;
+      el.style.transform = '';
+      el.style.removeProperty('--mx');
+      el.style.removeProperty('--my');
+    };
+
+    el.addEventListener('pointerenter', onEnter);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+
+    cleanups.push(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      el.removeEventListener('pointerenter', onEnter);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
     });
   });
+
+  return () => cleanups.forEach((fn) => fn());
 }
 
 function initParallax() {
@@ -140,4 +175,36 @@ export function initEffects() {
   initActiveNavObserver();
   init3DKpiTilt();
   initParallax();
+}
+
+export function animateNumericValue(el, targetValue, formatter) {
+  if (!el) return;
+  const numericTarget = Number(targetValue);
+  if (!Number.isFinite(numericTarget)) return;
+
+  const prevAttr = el.dataset.animVal;
+  const startVal = prevAttr !== undefined ? Number(prevAttr) : numericTarget;
+  el.dataset.animVal = String(numericTarget);
+
+  if (prefersReducedMotion() || prevAttr === undefined || Math.abs(numericTarget - startVal) < 1e-6) {
+    el.textContent = formatter(numericTarget);
+    return;
+  }
+
+  const duration = 380;
+  const startTime = performance.now();
+
+  const step = (now) => {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = startVal + (numericTarget - startVal) * eased;
+    el.textContent = formatter(current);
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      el.textContent = formatter(numericTarget);
+    }
+  };
+
+  requestAnimationFrame(step);
 }
