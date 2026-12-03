@@ -1,44 +1,116 @@
-:root {
-  /* Color Palette — Professional Cloud Console */
-  --bg-app: #f4f7fb;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eef3f9;
-  --bg-sidebar: #0b132b;
-  --bg-sidebar-hover: #162244;
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --navy-deep: #0b1730;
+  --azure-blue: #1264e8;
+  --cyan-accent: #16b8d4;
+  --violet-accent: #7657e8;
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --bg-app: #edf4ff;
+  --bg-app-gradient: linear-gradient(145deg, #e8f1ff 0%, #f5f9ff 48%, #eaf6fc 100%);
+  --bg-surface: rgba(255, 255, 255, 0.76);
+  --bg-elevated: rgba(255, 255, 255, 0.9);
+  --bg-subtle: rgba(232, 241, 255, 0.65);
+  --bg-hero: linear-gradient(135deg, #0b1730 0%, #1246a8 52%, #1264e8 82%, #16b8d4 100%);
+  --bg-sidebar: rgba(11, 23, 48, 0.94);
+  --bg-sidebar-hover: rgba(22, 184, 212, 0.14);
+  --bg-tooltip: #0b1730;
+
+  --text-primary: #0b1730;
+  --text-secondary: #334155;
   --text-muted: #64748b;
   --text-inverse: #f8fafc;
+  --text-tooltip: #f8fafc;
 
-  --accent-primary: #0f62fe;
-  --accent-primary-hover: #0353e9;
-  --accent-secondary: #0891b2;
+  --accent-primary: #1264e8;
+  --accent-primary-hover: #0e53c4;
+  --accent-soft: rgba(18, 100, 232, 0.12);
+  --accent-secondary: #16b8d4;
+  --accent-violet: #7657e8;
 
   --status-success: #059669;
-  --status-success-bg: #d1fae5;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
   --status-warning: #d97706;
-  --status-warning-bg: #fef3c7;
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
   --status-danger: #dc2626;
-  --status-danger-bg: #fee2e2;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
   --status-info: #0284c7;
-  --status-info-bg: #e0f2fe;
+  --status-info-bg: rgba(22, 184, 212, 0.14);
 
-  --border-color: #dce3ee;
-  --border-focus: #0f62fe;
+  --border-color: rgba(18, 100, 232, 0.14);
+  --border-glass-highlight: rgba(255, 255, 255, 0.85);
+  --border-focus: #1264e8;
 
-  /* Typography */
+  --glass-blur: blur(12px);
+  --shadow-sm: 0 2px 8px rgba(11, 23, 48, 0.05);
+  --shadow-md: 0 10px 28px rgba(11, 23, 48, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-lg: 0 18px 42px rgba(11, 23, 48, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  --chart-grid: rgba(100, 116, 139, 0.18);
+  --chart-tick: #334155;
+  --chart-legend: #0b1730;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --navy-deep: #0b1730;
+  --azure-blue: #1264e8;
+  --cyan-accent: #16b8d4;
+  --violet-accent: #7657e8;
+
+  --bg-app: #060d1f;
+  --bg-app-gradient: linear-gradient(145deg, #050b1a 0%, #0b1730 52%, #0c1f3d 100%);
+  --bg-surface: rgba(15, 31, 64, 0.68);
+  --bg-elevated: rgba(20, 40, 80, 0.84);
+  --bg-subtle: rgba(18, 42, 82, 0.56);
+  --bg-hero: linear-gradient(135deg, #0b1730 0%, #16336d 48%, #1264e8 84%, #7657e8 100%);
+  --bg-sidebar: rgba(6, 13, 31, 0.92);
+  --bg-sidebar-hover: rgba(22, 184, 212, 0.16);
+  --bg-tooltip: #f8fafc;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #f8fafc;
+  --text-tooltip: #0b1730;
+
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #60a5fa;
+  --accent-soft: rgba(22, 184, 212, 0.18);
+  --accent-secondary: #16b8d4;
+  --accent-violet: #8b72f0;
+
+  --status-success: #34d399;
+  --status-success-bg: rgba(16, 185, 129, 0.18);
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(245, 158, 11, 0.18);
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(239, 68, 68, 0.2);
+  --status-info: #22d3ee;
+  --status-info-bg: rgba(22, 184, 212, 0.18);
+
+  --border-color: rgba(56, 189, 248, 0.18);
+  --border-glass-highlight: rgba(148, 163, 184, 0.28);
+  --border-focus: #16b8d4;
+
+  --glass-blur: blur(12px);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 20px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --chart-grid: rgba(148, 163, 184, 0.15);
+  --chart-tick: #cbd5e1;
+  --chart-legend: #f1f5f9;
+}
+
+:root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Radii & Shadows */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
 
-  /* Layout */
-  --sidebar-width: 260px;
-  --topbar-height: 72px;
+  --sidebar-width: 268px;
+  --topbar-height: 74px;
 }
